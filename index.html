@@ -400,6 +400,7 @@ function render(){
     const vs=venues.map(v=>{const sl=Object.values(shows).filter(x=>x.venue===v).sort((a,b)=>b.date.localeCompare(a.date));return {v,sl,n:new Set(sl.flatMap(x=>x.items.map(d=>d.id))).size,last:sl[0].date}}).sort((a,b)=>b.last.localeCompare(a.last));
     let rows=current;
     if(state.invSort){const key=state.invSort.replace('-',''),dir=state.invSort.startsWith('-')?-1:1;const val=d=>key==='shows'?d.shows.length:String(d[key]||'').toLowerCase();rows=rows.slice().sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:0)*dir})}
+    current=rows;
     m.innerHTML=`<h2 class="sec">Exhibitions</h2><div class="venues">${vs.map(o=>`<div class="venue"><h3>${esc(o.v)}</h3><div class="n">${o.sl.length} show${o.sl.length==1?'':'s'} · ${o.n} piece${o.n==1?'':'s'}</div>${o.sl.map(x=>`<div class="show"><div class="sd">${fmtShowDate(x)} <span>· ${x.items.length} piece${x.items.length==1?'':'s'}</span></div><div class="strip">${x.items.map(d=>card(d)).join('')}</div></div>`).join('')}</div>`).join('')}</div>
     <h2 class="sec">Inventory <span class="count" style="font-size:12px">${rows.length} rows · click a header to sort</span></h2>
     <div style="overflow-x:auto"><table class="inv"><thead><tr><th></th><th data-s="title">Title</th><th data-s="date">Date</th><th data-s="type">Type</th><th data-s="location">Location</th><th data-s="shows">Shown</th><th>Themes</th></tr></thead><tbody>${rows.map(d=>`<tr data-id="${d.id}"><td class="thumb"><img loading="lazy" src="${d.thumb}" alt=""></td><td class="t">${esc(d.title)}</td><td>${fmtDate(d.date)}</td><td>${esc(d.type)}</td><td>${esc(d.location)}</td><td>${d.shows.map(fmtShow).join('<br>')||'—'}</td><td>${esc(d.themes.join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
@@ -418,7 +419,7 @@ function renderTimeline(){
   const months=[];for(let y=fy,mo=fm;y<ly||(y===ly&&mo<=lm);mo++){if(mo>12){mo=1;y++;if(y>ly)break}months.push(`${y}-${String(mo).padStart(2,'0')}`)}
   if(!asc)months.reverse();
   const years=[...new Set(months.map(k=>k.slice(0,4)))];
-  let html=`<div class="count">${current.length} pieces · ${months.length} months · the line runs through every month, empty ones included</div><div class="tl" id="tl">`;
+  let html=`<div class="count">${current.length} pieces</div><div class="tl" id="tl">`;
   years.forEach(y=>{
     const ms=months.filter(k=>k.startsWith(y));
     const n=ms.reduce((s,k)=>s+(by[k]?by[k].length:0),0);
